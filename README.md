@@ -1,73 +1,87 @@
 ````markdown
-# 📹 RTSP Video Overlay App
+# RTSP Video Overlay App
 
-A Full Stack application that plays RTSP/HLS livestreams and allows users to create, position, resize, and delete custom text and image overlays in real-time. Settings are persisted to a MongoDB database.
+A full-stack application that plays RTSP/HLS livestreams and allows users to create, position, resize, and delete custom text and image overlays in real time. All overlay configurations are persisted using MongoDB.
 
 ![Status](https://img.shields.io/badge/Status-Completed-success)
 ![Stack](https://img.shields.io/badge/Stack-MERN%20%2B%20Python-blue)
 
-## 🚀 Features
-- **Live Streaming:** HLS playback support for RTSP-compatible streams.
-- **Interactive Overlays:** Drag-and-drop, resize, and styling (color/font) using `react-rnd`.
-- **Maximized Studio Mode:** Custom full-window mode that maintains overlay interactivity on top of the video.
-- **Persistence:** All overlay positions and settings are saved to MongoDB.
-- **CRUD Operations:** Create, Read, Update, and Delete overlays via REST API.
+---
 
-## 🛠️ Tech Stack
-- **Frontend:** React (Vite), Axios, React-RND (Draggable/Resizable), HLS.js
-- **Backend:** Python Flask
-- **Database:** MongoDB
-- **Styling:** CSS3 (Glassmorphism & Neon Effects)
+## Features
+
+- **Live Streaming:** HLS playback support for RTSP-compatible streams.
+- **Interactive Overlays:** Drag-and-drop positioning, resizing, and styling using `react-rnd`.
+- **Studio Mode:** Full-window playback while maintaining overlay interactivity.
+- **Persistence:** Overlay position, size, and style stored in MongoDB.
+- **RESTful CRUD APIs:** Create, read, update, and delete overlays.
 
 ---
 
-## ⚙️ Setup Instructions
+## Tech Stack
 
-### 1. Backend Setup (Python Flask)
-Prerequisite: Ensure MongoDB is running locally.
+- **Frontend:** React (Vite), Axios, React-RND, HLS.js
+- **Backend:** Python Flask
+- **Database:** MongoDB
+- **Styling:** CSS3 (Glassmorphism and Neon Effects)
+
+---
+
+## Setup Instructions
+
+### 1. Backend Setup (Flask)
+
+**Prerequisite:** Ensure MongoDB is running locally.
 
 ```bash
 cd backend
+
 # Create virtual environment (optional but recommended)
 python -m venv venv
-# Activate venv (Windows: venv\Scripts\activate | Mac: source venv/bin/activate)
 
-# Install Dependencies
-pip install flask flask-cors pymongo
+# Activate environment
+# Windows: venv\Scripts\activate
+# macOS/Linux: source venv/bin/activate
 
-# Run Server
+# Install dependencies
+pip install -r requirements.txt
+
+# Run server
 python app.py
 ````
 
-Server runs on: [http://127.0.0.1:5000](http://127.0.0.1:5000)
+Server runs on: `http://127.0.0.1:5000`
+
+---
 
 ### 2. Frontend Setup (React)
 
 ```bash
 cd frontend
-# Install Dependencies
+
+# Install dependencies
 npm install
 
-# Run Client
+# Start development server
 npm run dev
 ```
 
-Client runs on: [http://localhost:5173](http://localhost:5173)
+Client runs on: `http://localhost:5173`
 
 ---
 
-## 📡 API Documentation
+## API Documentation
 
-### 1. Get All Overlays
+### Get All Overlays
 
-**Endpoint:** `GET /overlays`
-**Description:** Fetches all saved overlays.
+**GET** `/overlays`
+Fetches all saved overlays.
 
-### 2. Create Overlay
+---
 
-**Endpoint:** `POST /overlays`
+### Create Overlay
 
-**Body:**
+**POST** `/overlays`
 
 ```json
 {
@@ -78,78 +92,39 @@ Client runs on: [http://localhost:5173](http://localhost:5173)
 }
 ```
 
-### 3. Update Overlay
+---
 
-**Endpoint:** `PUT /overlays/<id>`
-**Description:** Updates position, size, or style index.
+### Update Overlay
 
-### 4. Delete Overlay
-
-**Endpoint:** `DELETE /overlays/<id>`
-**Description:** Removes the widget from the database.
+**PUT** `/overlays/<id>`
+Updates overlay position, size, or style.
 
 ---
 
-## 🎥 Usage Guide
+### Delete Overlay
 
-* **Load Stream:** Paste an `.m3u8` link (e.g., DW News or NASA TV) and click **Load Stream**.
-* **Add Widget:** Type text or an image URL and click **+ Add Widget**.
-* **Edit:** Click a widget to select it. Use the corner handles to resize. Drag to move.
-* **Context Menu:** When selected, use the floating controls to change color or delete.
-* **Fullscreen:** Use the **Maximize Player** button in the sidebar to enter studio mode.
+**DELETE** `/overlays/<id>`
+Removes an overlay from the database.
 
 ---
 
-## Step 4: Create Requirements (Backend)
+## Usage Guide
 
-To make it easy for others to run your code, freeze your Python dependencies.
-
-1. Open your **backend** terminal.
-2. Run:
-
-   ```bash
-   pip freeze > requirements.txt
-   ```
-3. Ensure `requirements.txt` is present inside the `backend` folder.
+* **Load Stream:** Paste a `.m3u8` stream URL and click **Load Stream**.
+* **Add Overlay:** Enter text or image URL and click **Add Widget**.
+* **Edit Overlay:** Click to select, drag to move, and resize using corner handles.
+* **Controls:** Use floating controls to change color or delete overlays.
+* **Studio Mode:** Toggle full-window playback using the maximize button.
 
 ---
 
-## Step 5: Push to GitHub
+## Notes
 
-Run these commands from your **project root directory**:
+* RTSP streams must be converted to HLS (`.m3u8`) before playback.
+* Authentication and multi-user support are not implemented.
+* Optimized for desktop usage.
 
-1. **Initialize Git**
-
-   ```bash
-   git init
-   ```
-
-2. **Add All Files**
-
-   ```bash
-   git add .
-   ```
-
-3. **Commit**
-
-   ```bash
-   git commit -m "Initial submission: RTSP Overlay App with Flask and React"
-   ```
-
-4. **Create GitHub Repository**
-
-   * Go to [https://github.com](https://github.com) → **New Repository**
-   * Name it `rtsp-overlay-app`
-   * Do **not** initialize with a README
-   * Copy the repository URL
-
-5. **Push to GitHub**
-
-   ```bash
-   git remote add origin <PASTE_YOUR_LINK_HERE>
-   git branch -M main
-   git push -u origin main
-   ```
+---
 
 ```
 ```

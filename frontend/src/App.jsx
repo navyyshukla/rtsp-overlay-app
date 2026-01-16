@@ -6,6 +6,9 @@ import "./App.css";
 
 const API_URL = "http://127.0.0.1:5000/overlays";
 
+// DEFAULT LANDING STREAM (Big Buck Bunny)
+const LANDING_PAGE_STREAM = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8";
+
 const STYLES = [
   { name: "Cyan", color: "#00f0ff", textShadow: "0 0 10px #00f0ff" },
   { name: "Red", color: "#ff0055", textShadow: "0 0 10px #ff0055" },
@@ -44,10 +47,9 @@ const DraggableItem = ({ overlay, updateOverlay, deleteOverlay, isSelected, onSe
     return Math.min(heightBased, widthBased);
   };
 
-  // SMART POSITIONING: If widget is at the very top (y < 50), flip controls to bottom
   const controlPositionStyle = y < 50 
-    ? { top: '100%', marginTop: '8px' }  // Flip to Bottom
-    : { top: '-40px' };                  // Default to Top
+    ? { top: '100%', marginTop: '8px' }  
+    : { top: '-40px' };                  
 
   return (
     <Rnd
@@ -75,65 +77,33 @@ const DraggableItem = ({ overlay, updateOverlay, deleteOverlay, isSelected, onSe
         overflow: "visible" 
       }}
     >
-      {/* --- AESTHETIC CONTROLS --- */}
       {isSelected && (
         <div 
            style={{ 
              position: 'absolute', 
              right: 0, 
-             // Apply Smart Flip Logic
              ...controlPositionStyle,
-             
              display: 'flex', 
              gap: '8px', 
              zIndex: 2147483647,
              pointerEvents: 'auto',
-             
-             // GLASSMORPHISM CAPSULE STYLE
-             background: 'rgba(20, 20, 20, 0.8)', // Dark semi-transparent
-             backdropFilter: 'blur(4px)',          // Blur effect
+             background: 'rgba(20, 20, 20, 0.8)', 
+             backdropFilter: 'blur(4px)',          
              padding: '4px 8px',
-             borderRadius: '20px',                 // Capsule shape
+             borderRadius: '20px',                 
              border: '1px solid rgba(255, 255, 255, 0.1)',
              boxShadow: '0 4px 6px rgba(0,0,0,0.3)'
            }}
            onMouseDown={(e) => e.stopPropagation()} 
         >
-          {/* Color Icon */}
           {overlay.type === 'text' && (
-            <button 
-              onClick={cycleStyle} 
-              title="Change Color" 
-              className="control-icon-btn"
-              style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: '16px', padding: '2px' }}
-            >
-              🎨
-            </button>
+            <button onClick={cycleStyle} title="Color" className="control-icon-btn" style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: '16px', padding: '2px' }}>🎨</button>
           )}
-          
-          {/* Delete Icon */}
-          <button 
-            onClick={handleDelete} 
-            title="Delete" 
-            className="control-icon-btn"
-            style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: '16px', padding: '2px' }}
-          >
-            🗑️
-          </button>
-
-          {/* Done Icon */}
-          <button 
-            onClick={handleDone} 
-            title="Done" 
-            className="control-icon-btn"
-            style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: '16px', padding: '2px', color: '#00ff00' }}
-          >
-            ✅
-          </button>
+          <button onClick={handleDelete} title="Delete" className="control-icon-btn" style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: '16px', padding: '2px' }}>🗑️</button>
+          <button onClick={handleDone} title="Done" className="control-icon-btn" style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: '16px', padding: '2px', color: '#00ff00' }}>✅</button>
         </div>
       )}
 
-      {/* --- VISUAL BOX --- */}
       <div 
         style={{ 
           width: '100%', height: '100%', position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', 
@@ -159,7 +129,11 @@ function App() {
   const [selectedId, setSelectedId] = useState(null); 
   const [isFullscreen, setIsFullscreen] = useState(false);
   
-  const [streamUrl, setStreamUrl] = useState("https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8");
+  // SESSION STORAGE: Remembers your link on refresh, but defaults to Landing Stream on new tab.
+  const [streamUrl, setStreamUrl] = useState(() => {
+    return sessionStorage.getItem("active_stream_url") || LANDING_PAGE_STREAM;
+  });
+  
   const [inputUrl, setInputUrl] = useState("");
   const [newContent, setNewContent] = useState("");
   const [isPlaying, setIsPlaying] = useState(false);
@@ -169,19 +143,22 @@ function App() {
   useEffect(() => { fetchOverlays(); }, []);
 
   useEffect(() => {
-    if (streamUrl.includes(".m3u8") && videoRef.current) {
+    if (streamUrl && streamUrl.includes(".m3u8") && videoRef.current) {
       if (Hls.isSupported()) {
         const hls = new Hls();
         hls.loadSource(streamUrl);
         hls.attachMedia(videoRef.current);
-        hls.on(Hls.Events.MANIFEST_PARSED, () => {
-          videoRef.current.play().catch(e => console.log("Autoplay blocked:", e));
-          setIsPlaying(true);
-        });
+        
+        // --- FIX: NO AUTOPLAY ---
+        // We load the source, but we DO NOT call videoRef.current.play() here.
+        // We let the user click the play button.
+        
         return () => hls.destroy();
       } else if (videoRef.current.canPlayType('application/vnd.apple.mpegurl')) {
         videoRef.current.src = streamUrl;
       }
+    } else {
+      setIsPlaying(false);
     }
   }, [streamUrl]);
 
@@ -189,7 +166,12 @@ function App() {
     try { const res = await axios.get(API_URL); setOverlays(res.data); } catch (err) { console.error(err); }
   };
 
-  const handleLoadStream = () => { if (!inputUrl) return; setStreamUrl(inputUrl); setIsPlaying(true); };
+  const handleLoadStream = () => { 
+    if (!inputUrl) return; 
+    setStreamUrl(inputUrl); 
+    sessionStorage.setItem("active_stream_url", inputUrl);
+    // Note: We set the URL, but we don't force play. The user will see the new video load and can click play.
+  };
 
   const addOverlay = async () => {
     if (!newContent) return;
@@ -248,7 +230,7 @@ function App() {
              <button onClick={() => setIsFullscreen(true)} style={{ width: '100%', padding: '12px', background: '#333', color: 'white', border: '1px solid #555', cursor: 'pointer', fontWeight: 'bold' }}>⛶ MAXIMIZE PLAYER</button>
           </div>
 
-          <div style={{ marginTop: 'auto', color: isPlaying ? '#00ff00' : 'gray', fontSize: '12px' }}>● {isPlaying ? "Stream Active" : "Stream Idle"}</div>
+          <div style={{ marginTop: 'auto', color: isPlaying ? '#00ff00' : 'gray', fontSize: '12px' }}>● {isPlaying ? "Stream Active" : "Stream Paused"}</div>
         </div>
       )}
       
@@ -257,16 +239,27 @@ function App() {
           className="video-wrapper" 
           style={isFullscreen ? { position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'black', zIndex: 9999 } : { position: 'relative', width: '90%', maxWidth: '1200px', aspectRatio: '16/9', background: 'black', boxShadow: '0 0 50px rgba(0,0,0,0.5)', border: '1px solid #333' }}
         >
+          {/* LIVE BADGE (Only shows when Playing) */}
           {isPlaying && <div className="live-badge" style={{ position: 'absolute', top: '10px', right: '10px', background: 'red', color: 'white', padding: '5px 10px', borderRadius: '4px', fontWeight: 'bold', fontSize: '12px', zIndex: 50 }}>LIVE</div>}
           
           {isFullscreen && (
             <button onClick={() => setIsFullscreen(false)} style={{ position: 'absolute', top: '20px', left: '20px', zIndex: 10000, background: 'rgba(0,0,0,0.7)', color: 'white', border: '1px solid white', padding: '10px 20px', cursor: 'pointer', fontWeight: 'bold' }}>✕ EXIT FULLSCREEN</button>
           )}
-          
+
           {isEmbed ? ( 
             <iframe src={streamUrl} width="100%" height="100%" frameBorder="0" allowFullScreen style={{ pointerEvents: 'auto' }} /> 
           ) : (
-            <video ref={videoRef} src={!streamUrl.includes(".m3u8") ? streamUrl : undefined} className="main-video" controls autoPlay controlsList="nofullscreen" style={{ width: '100%', height: '100%', objectFit: 'contain', backgroundColor: 'black' }} onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} />
+            <video 
+              ref={videoRef} 
+              src={!streamUrl.includes(".m3u8") ? streamUrl : undefined} 
+              className="main-video" 
+              controls 
+              // REMOVED: autoPlay
+              controlsList="nofullscreen" 
+              style={{ width: '100%', height: '100%', objectFit: 'contain', backgroundColor: 'black' }} 
+              onPlay={() => setIsPlaying(true)} 
+              onPause={() => setIsPlaying(false)} 
+            />
           )}
 
           {overlays.map((overlay) => ( 

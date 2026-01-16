@@ -127,3 +127,7 @@ Removes an overlay from the database.
 
 ```
 ```
+## 🎥 Project Demo
+> **Watch the full walkthrough video here:** > [**▶️ Click to Watch Demo (Google Drive)**](https://drive.google.com/drive/folders/10LfM8WuDCtFLakIB5EjgLOhhfMhukihg?usp=drive_link)
+
+---

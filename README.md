@@ -1,4 +1,3 @@
-````markdown
 # RTSP Video Overlay App
 
 A full-stack application that plays RTSP/HLS livestreams and allows users to create, position, resize, and delete custom text and image overlays in real time. All overlay configurations are persisted using MongoDB.
